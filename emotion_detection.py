@@ -1,5 +1,5 @@
 import requests  # Import the requests library to handle HTTP requests
-
+import json  # Import json library to handle JSON objects
 
 # define a function to detect emotion in provided text
 # the function calls Watson NLP library
@@ -17,5 +17,30 @@ def emotion_detector(text_to_analyze):
     # Send a POST request to the API with the text and headers
     response = requests.post(url, json = input_json, headers=my_headers) 
 
-    # Return a the response text with emotion detection results
-    return response.text
+    # parse the response into JSON
+    formatted_response = json.loads(response.text)
+
+    # Extract the emotion scores from the response
+    scores = formatted_response['emotionPredictions'][0]['emotion']
+    anger_score = scores['anger']
+    disgust_score = scores['disgust']
+    fear_score = scores['fear']
+    joy_score = scores['joy']
+    sadness_score = scores['sadness']
+
+    # create the output formatted dictionary
+    emotion_scores = {
+        'anger': anger_score,
+        'disgust': disgust_score,
+        'fear': fear_score,
+        'joy': joy_score,
+        'sadness': sadness_score
+    }
+
+    # find the dominant emotion with the highest score
+    # then add it to the emotion_scores dictionary
+    dominant_emotion_score = max(emotion_scores, key=emotion_scores.get)
+    emotion_scores['dominant_emotion'] = dominant_emotion_score
+
+    # Return the emotion detection results as a dictionary
+    return emotion_scores
